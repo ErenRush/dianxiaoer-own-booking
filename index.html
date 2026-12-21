@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>店小二數位｜官方 LINE 免費諮詢預約與 B2B 跟單系統（@053kpdzw）</title>
-  <meta name="description" content="店小二數位官方 LINE（@053kpdzw）3 步快速預約免費健檢、標準包與客製包諮詢，並內建老闆 B2B 跟單後台與即時 Flex 推播。" />
+  <title>店小二數位｜官方 LINE 免費諮詢預約與預約跟單系統（@053kpdzw）</title>
+  <meta name="description" content="店小二數位官方 LINE（@053kpdzw）3 步快速預約免費健檢、標準包與客製包諮詢，並內建老闆預約跟單後台與即時 LINE 卡片通知。" />
   <link rel="icon" type="image/svg+xml" href="assets/dianxiaoer-logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,7 +20,7 @@
         <div class="brand-text">
           <div class="brand-title-row">
             <span class="brand-name" id="top-brand-name">店小二數位</span>
-            <span id="global-status-pill" class="mode-pill" title="目前連線與 LINE LIFF 狀態">示範模式</span>
+            <span id="global-status-pill" class="mode-pill" title="目前連線狀態">示範模式</span>
           </div>
           <span class="brand-sub" id="top-brand-sub">官方 LINE @053kpdzw・數位顧問預約系統</span>
         </div>
@@ -29,12 +29,12 @@
       <nav class="view-switcher" aria-label="雙視角切換">
         <button type="button" class="switch-btn is-active" data-view="customer" aria-pressed="true">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-          <span class="switch-label-full">顧客端（LINE LIFF）</span>
+          <span class="switch-label-full">顧客端（LINE 預約畫面）</span>
           <span class="switch-label-short">顧客端</span>
         </button>
         <button type="button" class="switch-btn" data-view="owner" aria-pressed="false">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-3"/></svg>
-          <span class="switch-label-full">老闆後台（B2B 跟單）</span>
+          <span class="switch-label-full">老闆後台（預約跟單）</span>
           <span class="switch-label-short">老闆後台</span>
         </button>
       </nav>
@@ -55,16 +55,16 @@
     <aside class="stage-hint" aria-label="店小二數位系統說明">
       <div class="hint-card">
         <div class="hint-badge">店小二數位・數位顧問系統</div>
-        <h2 class="hint-title">3 步免費預約 × B2B 跟單閉環</h2>
+        <h2 class="hint-title">3 步免費預約 × 預約跟單一次完成</h2>
         <p class="hint-lead">專為 <strong id="hint-brand-label">店小二數位（@053kpdzw）</strong> 打造的官方 LINE 預約與潛在客戶跟單系統，讓每個來訊的老闆親手體驗 24H 自動接單。</p>
         <ul class="hint-list">
           <li><strong>3 步極速預約</strong>：選項目 → 選時段（每日 10:00–21:00・自動 15 分鐘緩衝・提前 2 小時門檻） → 20 秒免打字痛點篩選。</li>
           <li><strong>赴日休假一鍵鎖定</strong>：預設已鎖定 <strong>12/30–01/04</strong>，後台切換即時同步顧客端。</li>
-          <li><strong>B2B 諮詢漏斗 CRM</strong>：7 種狀態一鍵跟單、CEO 3 秒內新單 Flex 推播、13 欄 UTF-8 BOM CSV 匯出。</li>
+          <li><strong>預約跟單狀態與顧客名單</strong>：7 種狀態一鍵跟單、CEO 3 秒內新單 LINE 卡片通知、一鍵匯出顧客名單試算表。</li>
         </ul>
 
         <div class="hint-legend">
-          <div class="hint-legend-title">B2B 諮詢漏斗 7 狀態色票</div>
+          <div class="hint-legend-title">預約跟單 7 種狀態色票</div>
           <div class="hint-legend-pills">
             <span class="st-badge st-pending">待諮詢</span>
             <span class="st-badge st-confirmed">已確認</span>
@@ -77,7 +77,7 @@
         </div>
 
         <div class="theme-picker-card" aria-label="10 秒品牌換膚預覽">
-          <div class="theme-picker-title">10 秒品牌色系預覽（支援 ?theme= 參數）</div>
+          <div class="theme-picker-title">10 秒品牌色系預覽</div>
           <div class="theme-swatches">
             <button type="button" class="theme-swatch is-active" data-set-theme="emerald"><span class="swatch-dot" style="background:#103D33"></span>墨綠暖金</button>
             <button type="button" class="theme-swatch" data-set-theme="rose"><span class="swatch-dot" style="background:#7D3C52"></span>柔霧玫瑰</button>
@@ -104,8 +104,8 @@
       </div>
 
       <div class="phone-screen">
-        <!-- 視角 A：顧客端（LINE LIFF） -->
-        <div id="view-customer" class="app-view is-active" role="region" aria-label="顧客端 LINE LIFF 預約">
+        <!-- 視角 A：顧客端（LINE 預約畫面） -->
+        <div id="view-customer" class="app-view is-active" role="region" aria-label="顧客端 LINE 預約畫面">
           <div class="liff-header">
             <div class="liff-header-left">
               <img src="assets/dianxiaoer-logo.svg" alt="店小二數位" class="liff-avatar" width="32" height="32" />
@@ -139,7 +139,7 @@
         </div>
 
         <!-- 視角 B：老闆／CEO 端（B2B 跟單後台） -->
-        <div id="view-owner" class="app-view" role="region" aria-label="老闆 B2B 跟單後台">
+        <div id="view-owner" class="app-view" role="region" aria-label="老闆預約跟單後台">
           <div id="owner-header" class="owner-header"></div>
           <div id="owner-scroll" class="view-scroll">
             <div id="owner-content"></div>
@@ -152,11 +152,11 @@
             </button>
             <button type="button" class="nav-tab" data-owner-tab="blackouts">
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-              <span>休假設定</span>
+              <span>營業設定</span>
             </button>
             <button type="button" class="nav-tab" data-owner-tab="crm">
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              <span>潛客 CRM</span>
+              <span>顧客名單</span>
             </button>
             <button type="button" class="nav-tab" data-owner-tab="push">
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
