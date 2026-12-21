@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-theme="emerald">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>店小二數位｜官方 LINE 免費諮詢預約與 B2B 跟單系統（@053kpdzw）</title>
+  <meta name="description" content="店小二數位官方 LINE（@053kpdzw）3 步快速預約免費健檢、標準包與客製包諮詢，並內建老闆 B2B 跟單後台與即時 Flex 推播。" />
+  <link rel="icon" type="image/svg+xml" href="assets/dianxiaoer-logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 頂部固定導覽列 -->
+  <header class="top-bar" role="banner">
+    <div class="top-bar-inner">
+      <div class="brand-cluster">
+        <img src="assets/dianxiaoer-logo.svg" alt="店小二數位" class="brand-mini-logo" width="36" height="36" />
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <span class="brand-name" id="top-brand-name">店小二數位</span>
+            <span id="global-status-pill" class="mode-pill" title="目前連線與 LINE LIFF 狀態">示範模式</span>
+          </div>
+          <span class="brand-sub" id="top-brand-sub">官方 LINE @053kpdzw・數位顧問預約系統</span>
+        </div>
+      </div>
+
+      <nav class="view-switcher" aria-label="雙視角切換">
+        <button type="button" class="switch-btn is-active" data-view="customer" aria-pressed="true">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span class="switch-label-full">顧客端（LINE LIFF）</span>
+          <span class="switch-label-short">顧客端</span>
+        </button>
+        <button type="button" class="switch-btn" data-view="owner" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16v-3"/></svg>
+          <span class="switch-label-full">老闆後台（B2B 跟單）</span>
+          <span class="switch-label-short">老闆後台</span>
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" id="btn-reset-demo" class="reset-btn" title="還原初始示範資料">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>重設示範資料</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主舞台：桌機左側顧問精品卡＋置中手機外框，手機滿版 -->
+  <main class="stage">
+    <div class="stage-tech-grid" aria-hidden="true"></div>
+
+    <aside class="stage-hint" aria-label="店小二數位系統說明">
+      <div class="hint-card">
+        <div class="hint-badge">店小二數位・數位顧問系統</div>
+        <h2 class="hint-title">3 步免費預約 × B2B 跟單閉環</h2>
+        <p class="hint-lead">專為 <strong id="hint-brand-label">店小二數位（@053kpdzw）</strong> 打造的官方 LINE 預約與潛在客戶跟單系統，讓每個來訊的老闆親手體驗 24H 自動接單。</p>
+        <ul class="hint-list">
+          <li><strong>3 步極速預約</strong>：選項目 → 選時段（每日 10:00–21:00・自動 15 分鐘緩衝・提前 2 小時門檻） → 20 秒免打字痛點篩選。</li>
+          <li><strong>赴日休假一鍵鎖定</strong>：預設已鎖定 <strong>12/30–01/04</strong>，後台切換即時同步顧客端。</li>
+          <li><strong>B2B 諮詢漏斗 CRM</strong>：7 種狀態一鍵跟單、CEO 3 秒內新單 Flex 推播、13 欄 UTF-8 BOM CSV 匯出。</li>
+        </ul>
+
+        <div class="hint-legend">
+          <div class="hint-legend-title">B2B 諮詢漏斗 7 狀態色票</div>
+          <div class="hint-legend-pills">
+            <span class="st-badge st-pending">待諮詢</span>
+            <span class="st-badge st-confirmed">已確認</span>
+            <span class="st-badge st-completed">已完成</span>
+            <span class="st-badge st-closed_won">★ 已成交</span>
+            <span class="st-badge st-rescheduled">改期</span>
+            <span class="st-badge st-no_show">未出席</span>
+            <span class="st-badge st-cancelled">已取消</span>
+          </div>
+        </div>
+
+        <div class="theme-picker-card" aria-label="10 秒品牌換膚預覽">
+          <div class="theme-picker-title">10 秒品牌色系預覽（支援 ?theme= 參數）</div>
+          <div class="theme-swatches">
+            <button type="button" class="theme-swatch is-active" data-set-theme="emerald"><span class="swatch-dot" style="background:#103D33"></span>墨綠暖金</button>
+            <button type="button" class="theme-swatch" data-set-theme="rose"><span class="swatch-dot" style="background:#7D3C52"></span>柔霧玫瑰</button>
+            <button type="button" class="theme-swatch" data-set-theme="cream"><span class="swatch-dot" style="background:#6B4F3B"></span>奶油奶茶</button>
+            <button type="button" class="theme-swatch" data-set-theme="apricot"><span class="swatch-dot" style="background:#9A4A1C"></span>暖陽杏橘</button>
+            <button type="button" class="theme-swatch" data-set-theme="roast"><span class="swatch-dot" style="background:#3D2B1F"></span>深焙木質</button>
+          </div>
+        </div>
+
+        <a href="https://erenrush.github.io/dianxiaoer-booking-demo/" target="_blank" rel="noopener noreferrer" class="hint-salon-cta">
+          <span>體驗《沐光沙龍》柔霧玫瑰美業示範版 →</span>
+        </a>
+      </div>
+    </aside>
+
+    <section class="phone-shell" aria-label="互動手機畫面">
+      <div class="phone-notch-bar" aria-hidden="true">
+        <span class="phone-time" id="phone-clock">09:41</span>
+        <div class="phone-dynamic-island"></div>
+        <div class="phone-status-icons">
+          <svg viewBox="0 0 20 14" width="15" height="11" fill="currentColor"><rect x="0" y="9" width="3" height="5" rx="1"/><rect x="5" y="6" width="3" height="8" rx="1"/><rect x="10" y="3" width="3" height="11" rx="1"/><rect x="15" y="0" width="3" height="14" rx="1"/></svg>
+          <svg viewBox="0 0 22 12" width="18" height="10" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1.5" width="17" height="9" rx="2"/><rect x="3" y="3.5" width="13" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M20 4.5v3" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+
+      <div class="phone-screen">
+        <!-- 視角 A：顧客端（LINE LIFF） -->
+        <div id="view-customer" class="app-view is-active" role="region" aria-label="顧客端 LINE LIFF 預約">
+          <div class="liff-header">
+            <div class="liff-header-left">
+              <img src="assets/dianxiaoer-logo.svg" alt="店小二數位" class="liff-avatar" width="32" height="32" />
+              <div class="liff-title-wrap">
+                <div class="liff-title" id="liff-brand-title">店小二數位 <span class="line-verify-badge" title="LINE 官方帳號認證">✓</span></div>
+                <div class="liff-subtitle" id="liff-status-sub">@053kpdzw・官方 LINE 預約中心</div>
+              </div>
+            </div>
+            <div class="liff-header-actions">
+              <span id="liff-mode-chip" class="liff-mode-chip">示範模式</span>
+            </div>
+          </div>
+
+          <div id="customer-scroll" class="view-scroll">
+            <div id="customer-content"></div>
+          </div>
+
+          <nav id="customer-bottom-nav" class="bottom-nav" aria-label="顧客端導覽">
+            <button type="button" class="nav-tab is-active" data-cust-tab="book">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M12 14v4M10 16h4"/></svg>
+              <span>免費預約</span>
+            </button>
+            <button type="button" class="nav-tab" data-cust-tab="my">
+              <span class="nav-icon-wrap">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span id="my-bookings-badge" class="nav-count-badge" hidden>0</span>
+              </span>
+              <span>我的預約</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- 視角 B：老闆／CEO 端（B2B 跟單後台） -->
+        <div id="view-owner" class="app-view" role="region" aria-label="老闆 B2B 跟單後台">
+          <div id="owner-header" class="owner-header"></div>
+          <div id="owner-scroll" class="view-scroll">
+            <div id="owner-content"></div>
+          </div>
+
+          <nav id="owner-bottom-nav" class="bottom-nav bottom-nav-4" aria-label="老闆後台導覽">
+            <button type="button" class="nav-tab is-active" data-owner-tab="timeline">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <span>諮詢排程</span>
+            </button>
+            <button type="button" class="nav-tab" data-owner-tab="blackouts">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span>休假設定</span>
+            </button>
+            <button type="button" class="nav-tab" data-owner-tab="crm">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>潛客 CRM</span>
+            </button>
+            <button type="button" class="nav-tab" data-owner-tab="push">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <span>LINE 推播</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- 抽屜（手動補單 / 改期） -->
+        <div id="drawer-backdrop" class="modal-backdrop" hidden>
+          <div class="drawer-sheet" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+            <div class="drawer-header">
+              <h3 id="drawer-title" class="drawer-title">手動補單</h3>
+              <button type="button" id="btn-close-drawer" class="icon-close-btn" aria-label="關閉">✕</button>
+            </div>
+            <div id="drawer-body" class="drawer-body"></div>
+          </div>
+        </div>
+
+        <!-- 確認對話框 -->
+        <div id="confirm-backdrop" class="modal-backdrop" hidden>
+          <div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+            <h3 id="confirm-title" class="confirm-title">請確認</h3>
+            <p id="confirm-desc" class="confirm-desc"></p>
+            <div class="confirm-actions">
+              <button type="button" id="confirm-cancel" class="btn btn-outline btn-sm">先不要</button>
+              <button type="button" id="confirm-ok" class="btn btn-primary btn-sm">確定</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="powered-by-footer">
+    <a href="https://lin.ee/8va5i4d" target="_blank" rel="noopener noreferrer">Powered by 店小二數位・官方 LINE @053kpdzw</a>
+  </footer>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/liff-bridge.js"></script>
+  <script src="js/domain.js"></script>
+  <script src="js/api-client.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
