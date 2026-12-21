@@ -14,13 +14,66 @@
     return (window.APP_CONFIG && window.APP_CONFIG.apiBaseUrl) || '';
   }
 
+  function normalizeDemoStore(parsed) {
+    var migrated = false;
+    if (!Array.isArray(parsed.services) || !parsed.services.length) {
+      parsed.services = D.cloneServices(D.SERVICES);
+      migrated = true;
+    } else {
+      parsed.services = parsed.services
+        .filter(function (s) { return s && typeof s === 'object' && s.id && s.name; })
+        .map(function (s) {
+          var c = Object.assign({}, s);
+          if (typeof c.active !== 'boolean') { c.active = c.active !== false; migrated = true; }
+          if (!isFinite(Number(c.duration)) || Number(c.duration) < 5) { c.duration = 30; migrated = true; }
+          else { c.duration = Math.round(Number(c.duration)); }
+          if (!c.icon || D.SERVICE_ICON_KEYS.indexOf(c.icon) === -1) { c.icon = 'calendar'; migrated = true; }
+          if (c.priceLabel == null) c.priceLabel = '';
+          if (c.badge == null) c.badge = '';
+          if (c.desc == null) c.desc = '';
+          return c;
+        });
+      if (!parsed.services.some(function (s) { return !s.deleted; })) {
+        parsed.services = D.cloneServices(D.SERVICES);
+        migrated = true;
+      }
+    }
+    var prevSettings = parsed.settings || {};
+    parsed.settings = D.normalizeSettings(prevSettings);
+    if (!prevSettings.openTime || !prevSettings.closeTime || prevSettings.slotStepMinutes == null) {
+      migrated = true;
+    }
+    parsed.bookings = parsed.bookings
+      .filter(function (b) { return b && typeof b === 'object' && b.id && b.date && b.startTime; })
+      .map(function (b) {
+        var c = Object.assign({}, b);
+        if (!Array.isArray(c.painPoints)) { c.painPoints = []; migrated = true; }
+        if (!c.status || !D.STATUS_META[c.status]) { c.status = 'pending'; migrated = true; }
+        if (!isFinite(Number(c.duration)) || Number(c.duration) < 5) {
+          c.duration = D.getServiceById(c.serviceId).duration || 30;
+          migrated = true;
+        }
+        return c;
+      });
+    parsed.blackouts = parsed.blackouts
+      .filter(function (bl) { return bl && typeof bl === 'object' && bl.startDate && bl.endDate; })
+      .map(function (bl) {
+        var c = Object.assign({}, bl);
+        if (typeof c.enabled !== 'boolean') { c.enabled = true; migrated = true; }
+        return c;
+      });
+    return { store: parsed, migrated: migrated };
+  }
+
   function loadDemoStore() {
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.bookings) && Array.isArray(parsed.blackouts)) {
-          return parsed;
+          var res = normalizeDemoStore(parsed);
+          if (res.migrated) saveDemoStore(res.store);
+          return res.store;
         }
       }
     } catch (_) {}
@@ -54,10 +107,11 @@
       });
     }
     var st = loadDemoStore();
+    D.setRuntimeServices(st.services);
     return Promise.resolve({
       mode: 'demo',
       lineConfigured: false,
-      services: D.SERVICES,
+      services: D.cloneServices(st.services),
       bookings: st.bookings,
       blackouts: st.blackouts,
       settings: st.settings
@@ -69,6 +123,10 @@
       return fetchJson('/api/bookings', { method: 'POST', body: JSON.stringify(payload) });
     }
     var st = loadDemoStore();
+    D.setRuntimeServices(st.services);
+    var svcPick = st.services.find(function (x) { return x.id === payload.serviceId && !x.deleted; });
+    if (!svcPick) return Promise.reject(new Error('找不到該諮詢項目，請重新選擇'));
+    if (svcPick.active === false) return Promise.reject(new Error('此諮詢項目已下架，請改選其他項目'));
     var check = D.computeSlots({
       date: payload.date,
       serviceId: payload.serviceId,
@@ -114,6 +172,7 @@
       return fetchJson('/api/bookings/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify(patch) });
     }
     var st = loadDemoStore();
+    D.setRuntimeServices(st.services);
     var idx = st.bookings.findIndex(function (b) { return b.id === id; });
     if (idx === -1) return Promise.reject(new Error('找不到該筆預約'));
     var cur = st.bookings[idx];
@@ -182,9 +241,77 @@
       return fetchJson('/api/settings', { method: 'PATCH', body: JSON.stringify(patch) });
     }
     var st = loadDemoStore();
-    st.settings = Object.assign({}, st.settings, patch);
+    var result = D.validateSettingsPatch(patch, st.settings);
+    if (result.error) return Promise.reject(new Error(result.error));
+    st.settings = result.settings;
     saveDemoStore(st);
     return Promise.resolve({ settings: st.settings });
+  }
+
+  function listServices() {
+    if (getMode() === 'api') return fetchJson('/api/services');
+    var st = loadDemoStore();
+    return Promise.resolve({ services: st.services.filter(function (x) { return !x.deleted; }) });
+  }
+
+  function activeCountExcept(list, id) {
+    return list.filter(function (x) { return !x.deleted && x.active !== false && x.id !== id; }).length;
+  }
+
+  function createService(payload) {
+    if (getMode() === 'api') {
+      return fetchJson('/api/services', { method: 'POST', body: JSON.stringify(payload) });
+    }
+    var v = D.validateServiceInput(payload || {}, false);
+    if (v.error) return Promise.reject(new Error(v.error));
+    var st = loadDemoStore();
+    var item = {
+      id: 'svc_' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
+      name: v.value.name,
+      duration: v.value.duration,
+      priceLabel: v.value.priceLabel != null ? v.value.priceLabel : ('免費諮詢・' + v.value.duration + ' 分鐘'),
+      badge: v.value.badge != null ? v.value.badge : '',
+      icon: v.value.icon || 'calendar',
+      desc: v.value.desc != null ? v.value.desc : '',
+      active: payload.active !== false
+    };
+    st.services.push(item);
+    saveDemoStore(st);
+    return Promise.resolve({ service: item, services: st.services.filter(function (x) { return !x.deleted; }) });
+  }
+
+  function updateService(id, patch) {
+    if (getMode() === 'api') {
+      return fetchJson('/api/services/' + encodeURIComponent(id), { method: 'PATCH', body: JSON.stringify(patch) });
+    }
+    var st = loadDemoStore();
+    var idx = st.services.findIndex(function (x) { return x.id === id && !x.deleted; });
+    if (idx === -1) return Promise.reject(new Error('找不到該服務項目'));
+    var v = D.validateServiceInput(patch || {}, true);
+    if (v.error) return Promise.reject(new Error(v.error));
+    var cur = st.services[idx];
+    if (v.value.active === false && cur.active !== false && activeCountExcept(st.services, cur.id) === 0) {
+      return Promise.reject(new Error('至少需保留 1 項上架中的服務項目，無法下架最後一項'));
+    }
+    st.services[idx] = Object.assign({}, cur, v.value, { id: cur.id });
+    saveDemoStore(st);
+    return Promise.resolve({ service: st.services[idx], services: st.services.filter(function (x) { return !x.deleted; }) });
+  }
+
+  function deleteService(id) {
+    if (getMode() === 'api') {
+      return fetchJson('/api/services/' + encodeURIComponent(id), { method: 'DELETE' });
+    }
+    var st = loadDemoStore();
+    var idx = st.services.findIndex(function (x) { return x.id === id && !x.deleted; });
+    if (idx === -1) return Promise.reject(new Error('找不到該服務項目'));
+    var cur = st.services[idx];
+    if (cur.active !== false && activeCountExcept(st.services, cur.id) === 0) {
+      return Promise.reject(new Error('至少需保留 1 項上架中的服務項目，無法刪除最後一項'));
+    }
+    st.services[idx] = Object.assign({}, cur, { deleted: true, active: false });
+    saveDemoStore(st);
+    return Promise.resolve({ ok: true, services: st.services.filter(function (x) { return !x.deleted; }) });
   }
 
   function resetDemo() {
@@ -209,6 +336,10 @@
     updateBlackout: updateBlackout,
     deleteBlackout: deleteBlackout,
     updateSettings: updateSettings,
+    listServices: listServices,
+    createService: createService,
+    updateService: updateService,
+    deleteService: deleteService,
     resetDemo: resetDemo,
     exportCsvUrl: exportCsvUrl
   };

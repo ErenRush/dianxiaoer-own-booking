@@ -38,7 +38,30 @@
       icon: 'calendar',
       desc: '現場演示顧客 LINE 預約與老闆 3 秒後台，搶先了解早鳥方案'
     }
-  ];
+  ].map(function (x) { x.active = true; return x; });
+
+  var SERVICE_ICON_KEYS = ['stethoscope', 'layers', 'sparkles', 'calendar', 'chat', 'megaphone', 'chart', 'brush'];
+  var runtimeServices = null;
+
+  function cloneServices(list) {
+    return (list || []).map(function (x) {
+      var c = Object.assign({}, x);
+      c.active = c.active !== false;
+      return c;
+    });
+  }
+
+  function setRuntimeServices(list) {
+    runtimeServices = Array.isArray(list) && list.length ? cloneServices(list) : null;
+  }
+
+  function getAllServices() {
+    return runtimeServices ? cloneServices(runtimeServices) : cloneServices(SERVICES);
+  }
+
+  function getActiveServices(list) {
+    return (list || getAllServices()).filter(function (s) { return !s.deleted && s.active !== false; });
+  }
 
   var INDUSTRIES = ['美甲美睫', '美髮沙龍', '寵物美容', '餐飲烘焙', '其他服務業'];
 
@@ -64,7 +87,10 @@
   var DEFAULT_SETTINGS = {
     openHour: '10:00',
     closeHour: '21:00',
+    openTime: '10:00',
+    closeTime: '21:00',
     slotIntervalMinutes: 30,
+    slotStepMinutes: 30,
     bufferMinutes: 15,
     minLeadHours: 2,
     reminderEnabled: true,
@@ -109,10 +135,90 @@
   }
 
   function getServiceById(id) {
-    for (var i = 0; i < SERVICES.length; i++) {
-      if (SERVICES[i].id === id) return SERVICES[i];
+    var all = getAllServices();
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].id === id) return all[i];
     }
-    return SERVICES[0];
+    for (var j = 0; j < SERVICES.length; j++) {
+      if (SERVICES[j].id === id) return SERVICES[j];
+    }
+    return { id: id, name: '（已刪除的諮詢項目）', duration: 30, priceLabel: '', badge: '', icon: 'calendar', desc: '', active: false };
+  }
+
+  function normalizeSettings(raw) {
+    var r = raw || {};
+    var out = Object.assign({}, DEFAULT_SETTINGS, r);
+    var open = r.openTime || r.openHour || DEFAULT_SETTINGS.openHour;
+    var close = r.closeTime || r.closeHour || DEFAULT_SETTINGS.closeHour;
+    out.openTime = out.openHour = open;
+    out.closeTime = out.closeHour = close;
+    var step = r.slotStepMinutes != null ? r.slotStepMinutes : (r.slotIntervalMinutes != null ? r.slotIntervalMinutes : 30);
+    out.slotStepMinutes = out.slotIntervalMinutes = Number(step) || 30;
+    out.bufferMinutes = (r.bufferMinutes != null && r.bufferMinutes !== '') ? Number(r.bufferMinutes) : 15;
+    out.minLeadHours = (r.minLeadHours != null && r.minLeadHours !== '') ? Number(r.minLeadHours) : 2;
+    out.reminderEnabled = r.reminderEnabled !== false;
+    return out;
+  }
+
+  var TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+  /* 與後端 server/lib/store.js 相同規則的營業設定驗證 */
+  function validateSettingsPatch(patch, current) {
+    var p = Object.assign({}, patch || {});
+    if (p.openHour != null && p.openTime == null) p.openTime = p.openHour;
+    if (p.closeHour != null && p.closeTime == null) p.closeTime = p.closeHour;
+    if (p.slotIntervalMinutes != null && p.slotStepMinutes == null) p.slotStepMinutes = p.slotIntervalMinutes;
+    var next = Object.assign({}, normalizeSettings(current));
+    if (p.openTime != null) {
+      if (!TIME_RE.test(String(p.openTime))) return { error: '每日開始時間格式不正確' };
+      next.openTime = String(p.openTime);
+    }
+    if (p.closeTime != null) {
+      if (!TIME_RE.test(String(p.closeTime))) return { error: '每日結束時間格式不正確' };
+      next.closeTime = String(p.closeTime);
+    }
+    if (timeToMinutes(next.closeTime) <= timeToMinutes(next.openTime)) return { error: '每日結束時間必須晚於開始時間' };
+    if (p.slotStepMinutes != null) {
+      var sv = Number(p.slotStepMinutes);
+      if ([30, 60].indexOf(sv) === -1) return { error: '預約時段間隔只能是 30 或 60 分鐘' };
+      next.slotStepMinutes = sv;
+    }
+    if (p.bufferMinutes != null) {
+      var bv = Number(p.bufferMinutes);
+      if ([0, 15, 30].indexOf(bv) === -1) return { error: '每筆預約緩衝時間只能是 0、15 或 30 分鐘' };
+      next.bufferMinutes = bv;
+    }
+    if (p.minLeadHours != null) {
+      var lv = Number(p.minLeadHours);
+      if ([0, 1, 2, 4, 24].indexOf(lv) === -1) return { error: '至少提前預約門檻只能是 0、1、2、4 或 24 小時' };
+      next.minLeadHours = lv;
+    }
+    if (p.reminderEnabled != null) next.reminderEnabled = !!p.reminderEnabled;
+    ['reminderTime', 'contactMethodText'].forEach(function (k) { if (p[k] != null) next[k] = p[k]; });
+    return { settings: normalizeSettings(next) };
+  }
+
+  function validateServiceInput(body, partial) {
+    var b = body || {};
+    var out = {};
+    var has = function (k) { return Object.prototype.hasOwnProperty.call(b, k); };
+    if (!partial || has('name')) {
+      var name = String(b.name || '').trim();
+      if (!name) return { error: '請填寫服務名稱' };
+      if (name.length > 40) return { error: '服務名稱請勿超過 40 個字' };
+      out.name = name;
+    }
+    if (!partial || has('duration')) {
+      var d = Number(b.duration);
+      if (!isFinite(d) || d < 5 || d > 240) return { error: '服務時長需介於 5 至 240 分鐘' };
+      out.duration = Math.round(d);
+    }
+    if (has('priceLabel')) out.priceLabel = String(b.priceLabel || '').trim().slice(0, 30);
+    if (has('badge')) out.badge = String(b.badge || '').trim().slice(0, 20);
+    if (has('desc')) out.desc = String(b.desc || '').trim().slice(0, 120);
+    if (has('icon')) out.icon = SERVICE_ICON_KEYS.indexOf(b.icon) !== -1 ? b.icon : 'calendar';
+    if (has('active')) out.active = !!b.active;
+    return { value: out };
   }
 
   function findActiveBlackout(dateISO, blackouts) {
@@ -134,7 +240,8 @@
     var service = getServiceById(options.serviceId);
     var bookings = options.bookings || [];
     var blackouts = options.blackouts || [];
-    var settings = Object.assign({}, DEFAULT_SETTINGS, options.settings || {});
+    var settings = normalizeSettings(options.settings || {});
+    if (options.services) setRuntimeServices(options.services);
     var excludeBookingId = options.excludeBookingId || null;
     var bypassLeadTime = !!options.bypassLeadTime;
     var now = options.now ? new Date(options.now) : new Date();
@@ -144,11 +251,11 @@
       return { date: date, blackout: blackout, slots: [] };
     }
 
-    var openMin = timeToMinutes(settings.openHour);
-    var closeMin = timeToMinutes(settings.closeHour);
-    var interval = Number(settings.slotIntervalMinutes) || 30;
-    var buffer = Number(settings.bufferMinutes) || 15;
-    var leadMin = (Number(settings.minLeadHours) || 2) * 60;
+    var openMin = timeToMinutes(settings.openTime);
+    var closeMin = timeToMinutes(settings.closeTime);
+    var interval = settings.slotStepMinutes || 30;
+    var buffer = settings.bufferMinutes;
+    var leadMin = settings.minLeadHours * 60;
 
     var todayISO = getTodayISO(now);
     var nowMin = now.getHours() * 60 + now.getMinutes();
@@ -336,6 +443,7 @@
 
     return {
       settings: Object.assign({}, DEFAULT_SETTINGS),
+      services: cloneServices(SERVICES),
       blackouts: blackouts,
       bookings: bookings
     };
@@ -422,6 +530,14 @@
 
   window.OwnBookingDomain = {
     SERVICES: SERVICES,
+    SERVICE_ICON_KEYS: SERVICE_ICON_KEYS,
+    cloneServices: cloneServices,
+    setRuntimeServices: setRuntimeServices,
+    getAllServices: getAllServices,
+    getActiveServices: getActiveServices,
+    normalizeSettings: normalizeSettings,
+    validateSettingsPatch: validateSettingsPatch,
+    validateServiceInput: validateServiceInput,
     INDUSTRIES: INDUSTRIES,
     PAIN_POINT_OPTIONS: PAIN_POINT_OPTIONS,
     STATUS_META: STATUS_META,

@@ -180,10 +180,14 @@
       store.mode = data.mode || Api.getMode();
       store.lineConfigured = !!data.lineConfigured;
       store.services = (data.services && data.services.length) ? data.services : D.cloneServices(D.SERVICES);
-      D.setRuntimeServices(store.services);
+      if (typeof D.setRuntimeServices === 'function') D.setRuntimeServices(store.services);
       store.bookings = data.bookings || [];
       store.blackouts = data.blackouts || [];
       store.settings = D.normalizeSettings(data.settings || {});
+      var activeSvcs = D.getActiveServices(store.services);
+      if (activeSvcs.length && !activeSvcs.some(function (s) { return s.id === ui.wizard.serviceId; })) {
+        ui.wizard.serviceId = activeSvcs[0].id;
+      }
       updateModeBadges();
       renderAll();
     });
