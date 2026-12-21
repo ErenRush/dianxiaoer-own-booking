@@ -1135,3 +1135,115 @@ a { color: inherit; text-decoration: none; }
   .phone-screen { border-radius: 0; }
   .powered-by-footer { display: none; }
 }
+
+/* ===== 營業設定：子分頁、服務項目編輯器、營業時間編輯器 ===== */
+.settings-subtabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: var(--brand-primary-soft);
+  border: 1px solid var(--brand-border);
+}
+.settings-subtab {
+  border: 0;
+  background: transparent;
+  color: var(--brand-text-sub);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 8px 4px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.settings-subtab.is-active {
+  background: var(--brand-primary);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(16, 61, 51, 0.22);
+}
+.editor-hint {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--brand-text-sub);
+  margin: 2px 0 8px;
+}
+.svc-admin-list { display: flex; flex-direction: column; gap: 8px; }
+.svc-admin-card {
+  display: flex;
+  gap: 10px;
+  padding: 11px;
+  border-radius: 14px;
+  background: var(--brand-surface, #fff);
+  border: 1px solid var(--brand-border);
+  box-shadow: 0 4px 14px rgba(16, 61, 51, 0.06);
+}
+.svc-admin-card.is-off { opacity: 0.72; background: rgba(120, 120, 120, 0.05); }
+.svc-admin-card.is-off .svc-icon-box { filter: grayscale(0.8); }
+.svc-admin-body { flex: 1; min-width: 0; }
+.svc-admin-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--brand-text);
+  line-height: 1.4;
+  word-break: break-word;
+}
+.svc-admin-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.svc-admin-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.svc-admin-state {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--brand-text-muted);
+}
+.svc-admin-state.is-on { color: var(--brand-primary); }
+.choice-pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.choice-pill {
+  border: 1px solid var(--brand-border);
+  background: #fff;
+  color: var(--brand-text);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.choice-pill.is-selected {
+  background: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #fff;
+}
+.icon-pick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.icon-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 2px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--brand-border);
+  background: #fff;
+  color: var(--brand-primary);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.icon-pick.is-selected {
+  border-color: var(--brand-primary);
+  background: var(--brand-primary-soft);
+  box-shadow: 0 0 0 2px var(--brand-primary) inset;
+}
